@@ -37,6 +37,11 @@ docs: ## generate Sphinx HTML documentation, including API docs
 	tox -e docs
 	$(BROWSER) docs/_build/html/index.html
 
+# edx-lint depends on code-annotations>=1.1.0, and uv resolves that against this
+# project. In a checkout without git tags (e.g. the shallow clone used by the
+# upgrade workflow) setuptools-scm falls back to version 0.0.0, which makes the
+# resolution fail. The version is dynamic, so this value is never written to uv.lock.
+upgrade: export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CODE_ANNOTATIONS = 999.0.0
 upgrade: ## update uv.lock and regenerate uv constraint-dependencies
 	uv run --with 'edx-lint>=6.2' edx_lint write_uv_constraints pyproject.toml
 	uv lock --upgrade
